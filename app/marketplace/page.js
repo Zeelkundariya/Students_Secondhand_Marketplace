@@ -1,21 +1,46 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import { Search, SlidersHorizontal, ArrowUpDown, RotateCcw, X, Filter } from "lucide-react";
 import ProductGrid from "../../components/ProductGrid";
 import LoadingSkeleton from "../../components/LoadingSkeleton";
+import CategoryFilter from "../../components/CategoryFilter";
 import { useUser } from "../../lib/userContext";
+import { CONDITIONS } from "../../lib/validations";
 import toast from "react-hot-toast";
 
 export default function MarketplacePage() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [favorites, setFavorites] = useState([]);
   const { currentUser } = useUser();
 
-  const fetchProducts = async () => {
+  // Filters state
+  const [search, setSearch] = useState(searchParams.get("search") || "");
+  const [category, setCategory] = useState(searchParams.get("category") || "All");
+  const [condition, setCondition] = useState("All");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [sort, setSort] = useState("newest");
+  const [showFiltersMobile, setShowFiltersMobile] = useState(false);
+
+  const fetchProducts = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await fetch("/api/products");
+      const params = new URLSearchParams();
+
+      if (search.trim()) params.set("search", search.trim());
+      if (category && category !== "All") params.set("category", category);
+      if (condition && condition !== "All") params.set("condition", condition);
+      if (minPrice) params.set("minPrice", minPrice);
+      if (maxPrice) params.set("maxPrice", maxPrice);
+      if (sort) params.set("sort", sort);
+
+      const res = await fetch(`/api/products?${params.toString()}`);
       const json = await res.json();
       if (json.success) {
         setProducts(json.data);
@@ -26,9 +51,9 @@ export default function MarketplacePage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [search, category, condition, minPrice, maxPrice, sort]);
 
-  const fetchFavorites = async () => {
+  const fetchFavorites = useCallback(async () => {
     if (!currentUser?.email) return;
     try {
       const res = await fetch(`/api/favorites?userEmail=${encodeURIComponent(currentUser.email)}`);
@@ -39,15 +64,15 @@ export default function MarketplacePage() {
     } catch (err) {
       console.error("Failed to fetch favorites:", err);
     }
-  };
+  }, [currentUser?.email]);
 
   useEffect(() => {
     fetchProducts();
-  }, []);
+  }, [fetchProducts]);
 
   useEffect(() => {
     fetchFavorites();
-  }, [currentUser?.email]);
+  }, [fetchFavorites]);
 
   const handleFavoriteToggle = async (productId, nextState) => {
     if (!currentUser?.email) {
@@ -83,17 +108,128 @@ export default function MarketplacePage() {
     }
   };
 
+  const handleResetFilters = () => {
+    setSearch("");
+    setCategory("All");
+    setCondition("All");
+    setMinPrice("");
+    setMaxPrice("");
+    setSort("newest");
+    router.replace("/marketplace");
+  };
+
+  const hasActiveFilters = search || category !== "All" || condition !== "All" || minPrice || maxPrice || sort !== "newest";
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-campus-border pb-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      {/* Page Title & Search Bar */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-campus-border pb-6">
         <div>
           <h1 className="text-3xl font-extrabold text-campus-text">Student Marketplace</h1>
           <p className="text-sm text-campus-muted mt-1">
-            Browse verified second-hand gear listed by your campus peers
+            Browse and filter {products.length} pre-owned student essentials
           </p>
+        </div>
+
+        {/* Search input in header */}
+        <div className="relative w-full md:w-80">
+          <Search className="absolute left-3.5 top-3 w-4 h-4 text-campus-muted pointer-events-none" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search items, titles, hostels..."
+            className="w-full pl-10 pr-9 py-2.5 bg-campus-surface rounded-xl border border-campus-border text-sm focus:outline-none focus:ring-1 focus:ring-campus-burgundy"
+          />
+          {search && (
+            <button
+              onClick={() => setSearch("")}
+              className="absolute right-3 top-3 text-campus-muted hover:text-campus-text"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
       </div>
 
+      {/* Category Pills Bar */}
+      <CategoryFilter
+        selectedCategory={category}
+        onSelectCategory={(cat) => setCategory(cat)}
+      />
+
+      {/* Filter Controls Bar */}
+      <div className="bg-campus-surface p-4 rounded-2xl border border-campus-border flex flex-wrap items-center justify-between gap-4 shadow-sm">
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Condition Dropdown */}
+          <div className="flex items-center gap-1.5 text-xs text-campus-muted">
+            <span className="font-medium text-campus-text">Condition:</span>
+            <select
+              aria-label="Filter by Condition"
+              value={condition}
+              onChange={(e) => setCondition(e.target.value)}
+              className="px-2.5 py-1.5 bg-campus-bg rounded-lg border border-campus-border text-xs font-medium text-campus-text focus:outline-none focus:ring-1 focus:ring-campus-burgundy"
+            >
+              <option value="All">All Conditions</option>
+              {CONDITIONS.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          </div>
+
+          {/* Price Range */}
+          <div className="flex items-center gap-1.5 text-xs">
+            <span className="font-medium text-campus-text">Price (₹):</span>
+            <input
+              type="number"
+              placeholder="Min"
+              value={minPrice}
+              onChange={(e) => setMinPrice(e.target.value)}
+              className="w-16 sm:w-20 px-2 py-1.5 bg-campus-bg rounded-lg border border-campus-border text-xs focus:outline-none focus:ring-1 focus:ring-campus-burgundy"
+              min="0"
+            />
+            <span className="text-campus-muted">-</span>
+            <input
+              type="number"
+              placeholder="Max"
+              value={maxPrice}
+              onChange={(e) => setMaxPrice(e.target.value)}
+              className="w-16 sm:w-20 px-2 py-1.5 bg-campus-bg rounded-lg border border-campus-border text-xs focus:outline-none focus:ring-1 focus:ring-campus-burgundy"
+              min="0"
+            />
+          </div>
+
+          {/* Reset Filters button */}
+          {hasActiveFilters && (
+            <button
+              onClick={handleResetFilters}
+              className="flex items-center gap-1 text-xs text-campus-burgundy hover:underline font-medium px-2 py-1 rounded bg-campus-burgundy-light/40"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>Reset</span>
+            </button>
+          )}
+        </div>
+
+        {/* Sort Select */}
+        <div className="flex items-center gap-2 text-xs">
+          <ArrowUpDown className="w-3.5 h-3.5 text-campus-muted" />
+          <span className="font-medium text-campus-text">Sort by:</span>
+          <select
+            aria-label="Sort products by"
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            className="px-2.5 py-1.5 bg-campus-bg rounded-lg border border-campus-border text-xs font-medium text-campus-text focus:outline-none focus:ring-1 focus:ring-campus-burgundy"
+          >
+            <option value="newest">Newest First</option>
+            <option value="lowest">Price: Low to High</option>
+            <option value="highest">Price: High to Low</option>
+            <option value="oldest">Oldest First</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Main Content: Product Grid or Skeleton */}
       {loading ? (
         <LoadingSkeleton count={8} />
       ) : (
@@ -102,6 +238,7 @@ export default function MarketplacePage() {
           loading={loading}
           favorites={favorites}
           onFavoriteToggle={handleFavoriteToggle}
+          onResetFilters={handleResetFilters}
         />
       )}
     </div>
