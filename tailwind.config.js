@@ -8,17 +8,34 @@ module.exports = {
     extend: {
       colors: {
         campus: {
-          burgundy: "#702C3B",
-          "burgundy-hover": "#57212E",
-          "burgundy-light": "#F3E5E8",
-          pink: "#D99AA5",
-          bg: "#FAF1ED",
+          // Primary Brand: Deep Royal Mulberry
+          primary: "#4A1525",
+          "primary-hover": "#380F1C",
+          "primary-light": "#F4EAEF",
+
+          // Accent / Highlights: Warm Tuscan Apricot
+          accent: "#E0876A",
+          "accent-hover": "#C97255",
+          "accent-light": "#FDF1ED",
+
+          // Backward-compatible aliases
+          burgundy: "#4A1525",
+          "burgundy-hover": "#380F1C",
+          "burgundy-light": "#F4EAEF",
+          pink: "#E0876A",
+
+          // Canvas & Surfaces
+          bg: "#FAF7F5",
           surface: "#FFFFFF",
-          text: "#292326",
-          muted: "#74666B",
-          border: "#E9DDE0",
-          success: "#63866B",
-          danger: "#B94B55",
+          border: "#E8DFDC",
+
+          // Typography
+          text: "#24181B",
+          muted: "#6E5D61",
+
+          // Status colors
+          success: "#3E7B54",
+          danger: "#BD3B3B",
         },
       },
     },

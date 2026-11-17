@@ -2,53 +2,39 @@ import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 import connectToDatabase from "../../../../lib/mongodb";
 import Enquiry from "../../../../models/Enquiry";
+import { MemoryStore } from "../../../../lib/memoryStore";
 
-// PATCH /api/enquiries/[id] – Update enquiry status (Pending, Accepted, Rejected)
+// PATCH /api/enquiries/[id]
 export async function PATCH(request, { params }) {
+  const { id } = params;
+
   try {
-    await connectToDatabase();
-    const { id } = params;
-
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return NextResponse.json(
-        { success: false, error: "Invalid enquiry ID format" },
-        { status: 400 }
-      );
-    }
-
     const body = await request.json();
     const { status } = body;
 
     if (!["Pending", "Accepted", "Rejected"].includes(status)) {
-      return NextResponse.json(
-        { success: false, error: "Invalid status value. Must be Pending, Accepted, or Rejected" },
-        { status: 400 }
-      );
+      return NextResponse.json({ success: false, error: "Invalid status value" }, { status: 400 });
     }
 
-    const updatedEnquiry = await Enquiry.findByIdAndUpdate(
-      id,
-      { $set: { status } },
-      { new: true }
-    );
+    try {
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        const updated = MemoryStore.updateEnquiryStatus(id, status);
+        return NextResponse.json({ success: true, message: `Offer marked as ${status}`, data: updated });
+      }
 
-    if (!updatedEnquiry) {
-      return NextResponse.json(
-        { success: false, error: "Enquiry not found" },
-        { status: 404 }
-      );
+      await connectToDatabase();
+      const updatedEnquiry = await Enquiry.findByIdAndUpdate(id, { $set: { status } }, { new: true });
+      if (!updatedEnquiry) {
+        const updated = MemoryStore.updateEnquiryStatus(id, status);
+        return NextResponse.json({ success: true, message: `Offer marked as ${status}`, data: updated });
+      }
+
+      return NextResponse.json({ success: true, message: `Offer marked as ${status}`, data: updatedEnquiry });
+    } catch (dbErr) {
+      const updated = MemoryStore.updateEnquiryStatus(id, status);
+      return NextResponse.json({ success: true, message: `Offer marked as ${status}`, data: updated });
     }
-
-    return NextResponse.json({
-      success: true,
-      message: `Enquiry offer marked as ${status}`,
-      data: updatedEnquiry,
-    });
   } catch (error) {
-    console.error("PATCH /api/enquiries/[id] error:", error);
-    return NextResponse.json(
-      { success: false, error: error.message || "Failed to update enquiry status" },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }

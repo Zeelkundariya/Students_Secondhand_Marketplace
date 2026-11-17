@@ -9,35 +9,35 @@ export const CATEGORIES = [
     name: "Books & Study Material",
     icon: BookOpen,
     desc: "Textbooks, reference books, lecture notes & guides",
-    color: "bg-blue-50 text-blue-700 border-blue-200",
+    color: "bg-rose-50 text-[#4A1525] border-rose-200",
   },
   {
     id: "Electronics",
     name: "Electronics & Gadgets",
     icon: Laptop,
     desc: "Calculators, headphones, chargers, monitors & keyboards",
-    color: "bg-purple-50 text-purple-700 border-purple-200",
+    color: "bg-orange-50 text-[#E0876A] border-orange-200",
   },
   {
     id: "Furniture",
     name: "Hostel Furniture",
     icon: Armchair,
     desc: "Study tables, desk chairs, organizers & mattress toppers",
-    color: "bg-amber-50 text-amber-700 border-amber-200",
+    color: "bg-stone-100 text-stone-800 border-stone-300",
   },
   {
     id: "Stationery",
     name: "Stationery & Tools",
     icon: PenTool,
     desc: "Drafters, geometry kits, lab coats & art supplies",
-    color: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    color: "bg-purple-50 text-[#4A1525] border-purple-200",
   },
   {
     id: "Other",
     name: "Other Campus Gear",
     icon: Package,
     desc: "Bicycles, kettles, gym gear, dorm lights & accessories",
-    color: "bg-rose-50 text-rose-700 border-rose-200",
+    color: "bg-amber-50 text-[#C97255] border-amber-200",
   },
 ];
 
@@ -101,16 +101,16 @@ export default function HomePage() {
   return (
     <div className="space-y-16 pb-20">
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-campus-burgundy-light/40 to-transparent pt-12 pb-16 px-4 sm:px-6 lg:px-8 text-center">
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#F4EAEF]/60 via-campus-bg to-transparent pt-14 pb-16 px-4 sm:px-6 lg:px-8 text-center">
         <div className="max-w-4xl mx-auto space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-campus-burgundy-light border border-campus-border text-campus-burgundy text-xs font-semibold uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-campus-primary-light border border-campus-border text-campus-primary text-xs font-semibold uppercase tracking-wider shadow-sm">
+            <Sparkles className="w-3.5 h-3.5 text-campus-accent" />
             <span>Campus Verified Student Marketplace</span>
           </div>
 
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-campus-text tracking-tight leading-tight">
-            Buy Smart. <span className="text-campus-burgundy">Sell Easy.</span> <br />
-            Reuse More.
+            Buy Smart. <span className="text-campus-primary">Sell Easy.</span> <br />
+            <span className="text-campus-accent">Reuse More.</span>
           </h1>
 
           <p className="text-base sm:text-lg text-campus-muted max-w-2xl mx-auto leading-relaxed">
@@ -126,16 +126,16 @@ export default function HomePage() {
           <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
             <Link
               href="/marketplace"
-              className="px-6 py-3 rounded-xl bg-campus-burgundy text-white font-medium hover:bg-campus-burgundy-hover transition shadow-sm flex items-center gap-2"
+              className="px-6 py-3.5 rounded-xl bg-campus-primary text-white font-medium hover:bg-campus-primary-hover transition shadow-sm flex items-center gap-2"
             >
               <span>Explore Marketplace</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               href="/sell"
-              className="px-6 py-3 rounded-xl bg-campus-surface border border-campus-border text-campus-text font-medium hover:bg-campus-burgundy-light/50 transition flex items-center gap-2"
+              className="px-6 py-3.5 rounded-xl bg-campus-surface border border-campus-border text-campus-text font-medium hover:bg-campus-primary-light/50 transition flex items-center gap-2 shadow-sm"
             >
-              <PlusCircle className="w-4 h-4 text-campus-burgundy" />
+              <PlusCircle className="w-4 h-4 text-campus-accent" />
               <span>Sell Your Product</span>
             </Link>
           </div>
@@ -151,7 +151,7 @@ export default function HomePage() {
           </div>
           <Link
             href="/marketplace"
-            className="text-sm font-semibold text-campus-burgundy hover:underline flex items-center gap-1"
+            className="text-sm font-semibold text-campus-primary hover:underline flex items-center gap-1"
           >
             <span>View All Categories</span>
             <ArrowRight className="w-4 h-4" />
@@ -165,20 +165,20 @@ export default function HomePage() {
               <Link
                 key={cat.id}
                 href={`/marketplace?category=${encodeURIComponent(cat.id)}`}
-                className="group p-5 bg-campus-surface rounded-2xl border border-campus-border hover:border-campus-burgundy/40 hover:shadow-md transition flex flex-col justify-between"
+                className="group p-5 bg-campus-surface rounded-2xl border border-campus-border hover:border-campus-primary/50 hover:shadow-md transition flex flex-col justify-between"
               >
                 <div>
                   <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 border ${cat.color} group-hover:scale-105 transition-transform`}>
                     <Icon className="w-6 h-6" />
                   </div>
-                  <h3 className="font-semibold text-campus-text group-hover:text-campus-burgundy transition">
+                  <h3 className="font-semibold text-campus-text group-hover:text-campus-primary transition">
                     {cat.name}
                   </h3>
                   <p className="text-xs text-campus-muted mt-1 leading-relaxed">
                     {cat.desc}
                   </p>
                 </div>
-                <div className="mt-4 pt-3 border-t border-campus-border/60 flex items-center text-xs font-medium text-campus-burgundy">
+                <div className="mt-4 pt-3 border-t border-campus-border/60 flex items-center text-xs font-medium text-campus-primary">
                   <span>Browse items</span>
                   <ArrowRight className="w-3.5 h-3.5 ml-1 group-hover:translate-x-1 transition-transform" />
                 </div>
@@ -197,7 +197,7 @@ export default function HomePage() {
           </div>
           <Link
             href="/marketplace"
-            className="text-sm font-semibold text-campus-burgundy hover:underline flex items-center gap-1"
+            className="text-sm font-semibold text-campus-primary hover:underline flex items-center gap-1"
           >
             <span>See more items</span>
             <ArrowRight className="w-4 h-4" />
@@ -216,7 +216,7 @@ export default function HomePage() {
         <div className="p-8 sm:p-10 rounded-3xl bg-campus-surface border border-campus-border shadow-sm">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-campus-burgundy-light flex items-center justify-center shrink-0 text-campus-burgundy">
+              <div className="w-12 h-12 rounded-2xl bg-campus-primary-light flex items-center justify-center shrink-0 text-campus-primary">
                 <ShieldCheck className="w-6 h-6" />
               </div>
               <div>
@@ -228,7 +228,7 @@ export default function HomePage() {
             </div>
 
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-campus-burgundy-light flex items-center justify-center shrink-0 text-campus-burgundy">
+              <div className="w-12 h-12 rounded-2xl bg-campus-primary-light flex items-center justify-center shrink-0 text-campus-primary">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
               <div>
@@ -240,7 +240,7 @@ export default function HomePage() {
             </div>
 
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-campus-burgundy-light flex items-center justify-center shrink-0 text-campus-burgundy">
+              <div className="w-12 h-12 rounded-2xl bg-orange-50 flex items-center justify-center shrink-0 text-campus-accent">
                 <PlusCircle className="w-6 h-6" />
               </div>
               <div>
@@ -256,7 +256,7 @@ export default function HomePage() {
 
       {/* Sell Call To Action Banner */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded-3xl bg-campus-burgundy text-white p-8 sm:p-12 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md">
+        <div className="rounded-3xl bg-campus-primary text-white p-8 sm:p-12 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl">
           <div className="space-y-2 max-w-xl">
             <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
               Got unused textbooks or dorm gear?
@@ -267,7 +267,7 @@ export default function HomePage() {
           </div>
           <Link
             href="/sell"
-            className="px-6 py-3.5 rounded-xl bg-white text-campus-burgundy font-semibold hover:bg-campus-burgundy-light transition shrink-0 shadow-sm"
+            className="px-6 py-3.5 rounded-xl bg-campus-accent text-white font-semibold hover:bg-campus-accent-hover transition shrink-0 shadow-md"
           >
             Start Selling Now
           </Link>

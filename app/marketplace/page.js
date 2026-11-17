@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Search, SlidersHorizontal, ArrowUpDown, RotateCcw, X, Filter } from "lucide-react";
 import ProductGrid from "../../components/ProductGrid";
@@ -10,7 +10,7 @@ import { useUser } from "../../lib/userContext";
 import { CONDITIONS } from "../../lib/validations";
 import toast from "react-hot-toast";
 
-export default function MarketplacePage() {
+function MarketplaceContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -26,7 +26,6 @@ export default function MarketplacePage() {
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [sort, setSort] = useState("newest");
-  const [showFiltersMobile, setShowFiltersMobile] = useState(false);
 
   const fetchProducts = useCallback(async () => {
     try {
@@ -242,5 +241,13 @@ export default function MarketplacePage() {
         />
       )}
     </div>
+  );
+}
+
+export default function MarketplacePage() {
+  return (
+    <Suspense fallback={<div className="max-w-7xl mx-auto px-4 py-8"><LoadingSkeleton count={8} /></div>}>
+      <MarketplaceContent />
+    </Suspense>
   );
 }
