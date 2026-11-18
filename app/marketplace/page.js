@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Search, SlidersHorizontal, ArrowUpDown, RotateCcw, X, Filter } from "lucide-react";
+import { Search, SlidersHorizontal, ArrowUpDown, RotateCcw, X, Filter, UserCheck } from "lucide-react";
 import ProductGrid from "../../components/ProductGrid";
 import LoadingSkeleton from "../../components/LoadingSkeleton";
 import CategoryFilter from "../../components/CategoryFilter";
@@ -26,6 +26,8 @@ function MarketplaceContent() {
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [sort, setSort] = useState("newest");
+  const sellerEmail = searchParams.get("sellerEmail");
+  const sellerName = searchParams.get("sellerName");
 
   const fetchProducts = useCallback(async () => {
     try {
@@ -38,6 +40,7 @@ function MarketplaceContent() {
       if (minPrice) params.set("minPrice", minPrice);
       if (maxPrice) params.set("maxPrice", maxPrice);
       if (sort) params.set("sort", sort);
+      if (sellerEmail) params.set("sellerEmail", sellerEmail);
 
       const res = await fetch(`/api/products?${params.toString()}`);
       const json = await res.json();
@@ -50,7 +53,7 @@ function MarketplaceContent() {
     } finally {
       setLoading(false);
     }
-  }, [search, category, condition, minPrice, maxPrice, sort]);
+  }, [search, category, condition, minPrice, maxPrice, sort, sellerEmail]);
 
   const fetchFavorites = useCallback(async () => {
     if (!currentUser?.email) return;
@@ -117,7 +120,7 @@ function MarketplaceContent() {
     router.replace("/marketplace");
   };
 
-  const hasActiveFilters = search || category !== "All" || condition !== "All" || minPrice || maxPrice || sort !== "newest";
+  const hasActiveFilters = search || category !== "All" || condition !== "All" || minPrice || maxPrice || sort !== "newest" || sellerEmail;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
@@ -138,7 +141,7 @@ function MarketplaceContent() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search items, titles, hostels..."
-            className="w-full pl-10 pr-9 py-2.5 bg-campus-surface rounded-xl border border-campus-border text-sm focus:outline-none focus:ring-1 focus:ring-campus-burgundy"
+            className="w-full pl-10 pr-9 py-2.5 bg-campus-surface rounded-xl border border-campus-border text-sm focus:outline-none focus:ring-1 focus:ring-campus-primary"
           />
           {search && (
             <button
@@ -150,6 +153,25 @@ function MarketplaceContent() {
           )}
         </div>
       </div>
+
+      {/* Seller Filter Banner if filtering by a specific seller */}
+      {sellerEmail && (
+        <div className="bg-campus-primary-light/70 p-4 rounded-2xl border border-campus-border flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2 text-sm text-campus-text">
+            <UserCheck className="w-5 h-5 text-campus-primary shrink-0" />
+            <span>
+              Showing listings by seller: <strong className="text-campus-primary font-semibold">{sellerName || sellerEmail}</strong>
+            </span>
+          </div>
+          <button
+            onClick={() => router.replace("/marketplace")}
+            className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-campus-surface border border-campus-border text-campus-text hover:bg-campus-primary hover:text-white transition flex items-center gap-1 shadow-sm"
+          >
+            <X className="w-3.5 h-3.5" />
+            <span>Clear Seller Filter</span>
+          </button>
+        </div>
+      )}
 
       {/* Category Pills Bar */}
       <CategoryFilter
@@ -167,7 +189,7 @@ function MarketplaceContent() {
               aria-label="Filter by Condition"
               value={condition}
               onChange={(e) => setCondition(e.target.value)}
-              className="px-2.5 py-1.5 bg-campus-bg rounded-lg border border-campus-border text-xs font-medium text-campus-text focus:outline-none focus:ring-1 focus:ring-campus-burgundy"
+              className="px-2.5 py-1.5 bg-campus-bg rounded-lg border border-campus-border text-xs font-medium text-campus-text focus:outline-none focus:ring-1 focus:ring-campus-primary"
             >
               <option value="All">All Conditions</option>
               {CONDITIONS.map((c) => (
@@ -184,7 +206,7 @@ function MarketplaceContent() {
               placeholder="Min"
               value={minPrice}
               onChange={(e) => setMinPrice(e.target.value)}
-              className="w-16 sm:w-20 px-2 py-1.5 bg-campus-bg rounded-lg border border-campus-border text-xs focus:outline-none focus:ring-1 focus:ring-campus-burgundy"
+              className="w-16 sm:w-20 px-2 py-1.5 bg-campus-bg rounded-lg border border-campus-border text-xs focus:outline-none focus:ring-1 focus:ring-campus-primary"
               min="0"
             />
             <span className="text-campus-muted">-</span>
@@ -193,7 +215,7 @@ function MarketplaceContent() {
               placeholder="Max"
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
-              className="w-16 sm:w-20 px-2 py-1.5 bg-campus-bg rounded-lg border border-campus-border text-xs focus:outline-none focus:ring-1 focus:ring-campus-burgundy"
+              className="w-16 sm:w-20 px-2 py-1.5 bg-campus-bg rounded-lg border border-campus-border text-xs focus:outline-none focus:ring-1 focus:ring-campus-primary"
               min="0"
             />
           </div>
@@ -202,7 +224,7 @@ function MarketplaceContent() {
           {hasActiveFilters && (
             <button
               onClick={handleResetFilters}
-              className="flex items-center gap-1 text-xs text-campus-burgundy hover:underline font-medium px-2 py-1 rounded bg-campus-burgundy-light/40"
+              className="flex items-center gap-1 text-xs text-campus-primary hover:underline font-medium px-2 py-1 rounded bg-campus-primary-light/40"
             >
               <RotateCcw className="w-3 h-3" />
               <span>Reset</span>
@@ -218,7 +240,7 @@ function MarketplaceContent() {
             aria-label="Sort products by"
             value={sort}
             onChange={(e) => setSort(e.target.value)}
-            className="px-2.5 py-1.5 bg-campus-bg rounded-lg border border-campus-border text-xs font-medium text-campus-text focus:outline-none focus:ring-1 focus:ring-campus-burgundy"
+            className="px-2.5 py-1.5 bg-campus-bg rounded-lg border border-campus-border text-xs font-medium text-campus-text focus:outline-none focus:ring-1 focus:ring-campus-primary"
           >
             <option value="newest">Newest First</option>
             <option value="lowest">Price: Low to High</option>

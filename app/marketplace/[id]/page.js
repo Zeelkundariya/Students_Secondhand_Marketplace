@@ -15,6 +15,8 @@ import {
   Tag,
   CheckCircle,
   Share2,
+  ExternalLink,
+  Store,
 } from "lucide-react";
 import EnquiryModal from "../../../components/EnquiryModal";
 import ProductCard from "../../../components/ProductCard";
@@ -29,6 +31,7 @@ export default function ProductDetailsPage() {
 
   const [product, setProduct] = useState(null);
   const [similarProducts, setSimilarProducts] = useState([]);
+  const [sellerOtherCount, setSellerOtherCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState(0);
   const [isFavorite, setIsFavorite] = useState(false);
@@ -42,13 +45,23 @@ export default function ProductDetailsPage() {
         const res = await fetch(`/api/products/${id}`);
         const data = await res.json();
         if (data.success) {
-          setProduct(data.data);
+          const prod = data.data;
+          setProduct(prod);
 
           // Fetch similar products in same category
-          const simRes = await fetch(`/api/products?category=${encodeURIComponent(data.data.category)}`);
+          const simRes = await fetch(`/api/products?category=${encodeURIComponent(prod.category)}`);
           const simData = await simRes.json();
           if (simData.success) {
-            setSimilarProducts(simData.data.filter((item) => item._id !== id).slice(0, 4));
+            setSimilarProducts(simData.data.filter((item) => String(item._id) !== String(id)).slice(0, 4));
+          }
+
+          // Fetch count of other active listings by this seller
+          if (prod.sellerEmail) {
+            const sellerRes = await fetch(`/api/products?sellerEmail=${encodeURIComponent(prod.sellerEmail)}`);
+            const sellerData = await sellerRes.json();
+            if (sellerData.success) {
+              setSellerOtherCount(sellerData.data.length);
+            }
           }
         } else {
           toast.error(data.error || "Product not found");
@@ -125,7 +138,7 @@ export default function ProductDetailsPage() {
         <div className="animate-pulse space-y-8">
           <div className="h-6 w-32 bg-campus-border rounded" />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="aspect-[4/3] bg-campus-burgundy-light/30 rounded-3xl" />
+            <div className="aspect-[4/3] bg-campus-primary-light/30 rounded-3xl" />
             <div className="space-y-4">
               <div className="h-8 bg-campus-border rounded w-3/4" />
               <div className="h-6 bg-campus-border rounded w-1/3" />
@@ -146,7 +159,7 @@ export default function ProductDetailsPage() {
         </p>
         <Link
           href="/marketplace"
-          className="px-6 py-2.5 rounded-xl bg-campus-burgundy text-white text-sm font-medium hover:bg-campus-burgundy-hover transition inline-flex items-center gap-2"
+          className="px-6 py-2.5 rounded-xl bg-campus-primary text-white text-sm font-medium hover:bg-campus-primary-hover transition inline-flex items-center gap-2"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Marketplace</span>
@@ -171,7 +184,7 @@ export default function ProductDetailsPage() {
       <div>
         <Link
           href="/marketplace"
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-campus-muted hover:text-campus-burgundy transition"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-campus-muted hover:text-campus-primary transition"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Marketplace</span>
@@ -212,8 +225,8 @@ export default function ProductDetailsPage() {
                   onClick={() => setSelectedImage(idx)}
                   className={`w-20 h-20 rounded-xl overflow-hidden border-2 transition shrink-0 ${
                     selectedImage === idx
-                      ? "border-campus-burgundy ring-2 ring-campus-burgundy/20"
-                      : "border-campus-border hover:border-campus-burgundy/40"
+                      ? "border-campus-primary ring-2 ring-campus-primary/20"
+                      : "border-campus-border hover:border-campus-primary/40"
                   }`}
                 >
                   <img src={img} alt="" className="w-full h-full object-cover" />
@@ -228,7 +241,7 @@ export default function ProductDetailsPage() {
           <div className="space-y-4">
             {/* Category & Listing Type */}
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-campus-burgundy bg-campus-burgundy-light px-2.5 py-1 rounded-md">
+              <span className="text-xs font-semibold uppercase tracking-wider text-campus-primary bg-campus-primary-light px-2.5 py-1 rounded-md">
                 {product.category}
               </span>
               <span className="text-xs text-campus-muted flex items-center gap-1">
@@ -244,7 +257,7 @@ export default function ProductDetailsPage() {
 
             {/* Price section */}
             <div className="flex items-baseline gap-3 pt-1 border-b border-campus-border pb-4">
-              <span className="text-3xl font-extrabold text-campus-burgundy">
+              <span className="text-3xl font-extrabold text-campus-primary">
                 {product.listingType === "Free" ? "FREE" : `₹${Number(product.price).toLocaleString("en-IN")}`}
               </span>
               {product.originalPrice && product.originalPrice > product.price && product.listingType !== "Free" && (
@@ -267,8 +280,8 @@ export default function ProductDetailsPage() {
               </p>
             </div>
 
-            {/* Seller Contact Card */}
-            <div className="p-4 rounded-2xl bg-campus-surface border border-campus-border space-y-3">
+            {/* Seller Contact Card with "View all listings by this seller" Button */}
+            <div className="p-4 rounded-2xl bg-campus-surface border border-campus-border space-y-3 shadow-sm">
               <div className="flex items-center justify-between">
                 <div>
                   <h4 className="text-xs font-semibold uppercase tracking-wider text-campus-muted">
@@ -276,26 +289,42 @@ export default function ProductDetailsPage() {
                   </h4>
                   <p className="text-base font-bold text-campus-text">{product.sellerName}</p>
                 </div>
-                <div className="w-10 h-10 rounded-full bg-campus-burgundy-light flex items-center justify-center text-campus-burgundy font-bold text-sm">
+                <div className="w-10 h-10 rounded-full bg-campus-primary-light flex items-center justify-center text-campus-primary font-bold text-sm">
                   {product.sellerName.charAt(0)}
                 </div>
               </div>
 
               <div className="space-y-1.5 text-xs text-campus-muted pt-1">
                 <div className="flex items-center gap-2">
-                  <MapPin className="w-3.5 h-3.5 text-campus-burgundy shrink-0" />
+                  <MapPin className="w-3.5 h-3.5 text-campus-primary shrink-0" />
                   <span>Campus Pickup: <strong className="text-campus-text">{product.location}</strong></span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Mail className="w-3.5 h-3.5 text-campus-burgundy shrink-0" />
+                  <Mail className="w-3.5 h-3.5 text-campus-primary shrink-0" />
                   <span>{product.sellerEmail}</span>
                 </div>
                 {product.sellerPhone && (
                   <div className="flex items-center gap-2">
-                    <Phone className="w-3.5 h-3.5 text-campus-burgundy shrink-0" />
+                    <Phone className="w-3.5 h-3.5 text-campus-primary shrink-0" />
                     <span>{product.sellerPhone}</span>
                   </div>
                 )}
+              </div>
+
+              {/* View All Listings by this Seller Button */}
+              <div className="pt-2 border-t border-campus-border/60">
+                <Link
+                  href={`/marketplace?sellerEmail=${encodeURIComponent(product.sellerEmail)}&sellerName=${encodeURIComponent(product.sellerName)}`}
+                  className="w-full py-2 px-3 rounded-xl bg-campus-primary-light/60 hover:bg-campus-primary-light text-campus-primary text-xs font-semibold transition flex items-center justify-between group"
+                >
+                  <span className="flex items-center gap-1.5">
+                    <Store className="w-4 h-4 text-campus-primary" />
+                    <span>View all listings by {product.sellerName}</span>
+                  </span>
+                  <span className="text-[11px] bg-white px-2 py-0.5 rounded-full border border-campus-border font-medium text-campus-muted group-hover:text-campus-primary">
+                    {sellerOtherCount} {sellerOtherCount === 1 ? "item" : "items"}
+                  </span>
+                </Link>
               </div>
             </div>
           </div>
@@ -306,7 +335,7 @@ export default function ProductDetailsPage() {
               {isOwner ? (
                 <Link
                   href="/my-listings"
-                  className="flex-1 py-3.5 rounded-2xl bg-campus-burgundy text-white font-semibold text-center hover:bg-campus-burgundy-hover transition shadow-sm"
+                  className="flex-1 py-3.5 rounded-2xl bg-campus-primary text-white font-semibold text-center hover:bg-campus-primary-hover transition shadow-sm"
                 >
                   Manage this Listing in Dashboard
                 </Link>
@@ -314,7 +343,7 @@ export default function ProductDetailsPage() {
                 <button
                   onClick={() => setEnquiryOpen(true)}
                   disabled={product.status === "Sold"}
-                  className="flex-1 py-3.5 px-6 rounded-2xl bg-campus-burgundy text-white font-semibold hover:bg-campus-burgundy-hover transition flex items-center justify-center gap-2 shadow-sm disabled:opacity-50"
+                  className="flex-1 py-3.5 px-6 rounded-2xl bg-campus-primary text-white font-semibold hover:bg-campus-primary-hover transition flex items-center justify-center gap-2 shadow-sm disabled:opacity-50"
                 >
                   <MessageCircle className="w-5 h-5" />
                   <span>{product.status === "Sold" ? "Item Sold Out" : "Contact Seller / Make Offer"}</span>
@@ -327,7 +356,7 @@ export default function ProductDetailsPage() {
                 className={`p-3.5 rounded-2xl border transition shadow-sm flex items-center justify-center ${
                   isFavorite
                     ? "bg-rose-50 border-rose-200 text-campus-danger"
-                    : "bg-campus-surface border-campus-border text-campus-text hover:bg-campus-burgundy-light/40"
+                    : "bg-campus-surface border-campus-border text-campus-text hover:bg-campus-primary-light/40"
                 }`}
                 title={isFavorite ? "Remove from Favorites" : "Add to Favorites"}
               >
@@ -337,7 +366,7 @@ export default function ProductDetailsPage() {
               {/* Share button */}
               <button
                 onClick={handleShare}
-                className="p-3.5 rounded-2xl bg-campus-surface border border-campus-border text-campus-text hover:bg-campus-burgundy-light/40 transition shadow-sm"
+                className="p-3.5 rounded-2xl bg-campus-surface border border-campus-border text-campus-text hover:bg-campus-primary-light/40 transition shadow-sm"
                 title="Share Listing"
               >
                 <Share2 className="w-5 h-5" />
@@ -362,7 +391,7 @@ export default function ProductDetailsPage() {
             </div>
             <Link
               href={`/marketplace?category=${encodeURIComponent(product.category)}`}
-              className="text-xs font-semibold text-campus-burgundy hover:underline"
+              className="text-xs font-semibold text-campus-primary hover:underline"
             >
               See all in {product.category}
             </Link>
