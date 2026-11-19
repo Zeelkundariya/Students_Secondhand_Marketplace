@@ -5,27 +5,38 @@ import Enquiry from "../../../models/Enquiry";
 import Product from "../../../models/Product";
 import { MemoryStore } from "../../../lib/memoryStore";
 
-// GET /api/enquiries
+// GET /api/enquiries (by sellerEmail, buyerEmail, or productId)
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
   const sellerEmail = searchParams.get("sellerEmail");
+  const buyerEmail = searchParams.get("buyerEmail");
+  const productId = searchParams.get("productId");
 
   try {
     await connectToDatabase();
     const filter = {};
+
+    if (productId) {
+      filter.productId = productId;
+    }
+
+    if (buyerEmail) {
+      filter.buyerEmail = buyerEmail.toLowerCase();
+    }
+
     if (sellerEmail) {
       const sellerProducts = await Product.find({ sellerEmail: sellerEmail.toLowerCase() }).select("_id");
       filter.productId = { $in: sellerProducts.map((p) => p._id) };
     }
 
     const enquiries = await Enquiry.find(filter)
-      .populate("productId", "name price images sellerName sellerEmail status")
+      .populate("productId", "name price images sellerName sellerEmail status location")
       .sort({ createdAt: -1 })
       .lean();
 
     return NextResponse.json({ success: true, count: enquiries.length, data: enquiries });
   } catch (error) {
-    const memoryEnqs = MemoryStore.getEnquiries(sellerEmail);
+    const memoryEnqs = MemoryStore.getEnquiries(sellerEmail, buyerEmail);
     return NextResponse.json({ success: true, count: memoryEnqs.length, data: memoryEnqs });
   }
 }

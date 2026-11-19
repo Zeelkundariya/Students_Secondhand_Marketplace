@@ -16,10 +16,12 @@ CampusMart is a full-stack campus marketplace built for college students using *
   - Condition filtering: *New*, *Like New*, *Good*, *Fair*.
   - Price range filter (Min & Max in ₹).
   - Multi-criteria sorting: *Newest First*, *Price: Low to High*, *Price: High to Low*, and *Oldest*.
+  - **Seller Filter:** Filter all items belonging to a specific student seller (`/marketplace?sellerEmail=...`).
 - **Loading Skeletons & Responsive Layouts:** Optimized for desktops, tablets, and mobile devices.
 
-### 🔍 2. Product Detail & Negotiation
+### 🔍 2. Product Detail & Seller Profile
 - **Detailed Product Showcase:** Multi-image gallery with thumbnail selection, price breakdown, original MRP comparison, condition badges, and listing dates.
+- **Seller Profile & Inventory:** Dedicated seller card displaying contact info, campus handover location, and a direct *"View all listings by this seller"* action with active item counts.
 - **Peer Negotiation / Enquiry Modal:** Buyers can submit enquiries directly to the seller with an optional counter-offer price (₹).
 - **Similar Recommendations:** Automatically suggests related items in the same academic category.
 - **One-Click Wishlist:** Save items to personal favorites with persistent database storage.
@@ -29,12 +31,10 @@ CampusMart is a full-stack campus marketplace built for college students using *
 - Fields: Title, Category, Condition, Listing Type (*For Sale*, *Free*, *Exchange*), Selling Price, Original MRP, Description, Seller Name, College Email, Contact Number, and Campus Handover Location.
 - Image management: Supports local file uploads (with base64 conversion) and direct image URLs with preset samples.
 
-### 📊 4. Seller Dashboard (`/my-listings`)
-- **Manage Listings:** View all your active and previous items.
-- **Status Lifecycle Control:** Mark listings as `Available`, `Reserved`, or `Sold`.
-- **Visibility Toggle:** Instantly hide/show listings from the public marketplace.
-- **Edit & Delete:** Full CRUD capabilities with database cascades.
-- **Buyer Offers & Enquiries:** Review received buyer messages and proposed offer prices, and click `Accept Offer` or `Decline`.
+### 📊 4. Student Dashboard (`/my-listings`)
+- **My Listings Tab:** View all active, reserved, and sold listings with instant status toggle and edit/delete capabilities.
+- **Received Offers Tab (Seller View):** Review incoming buyer enquiries and proposed offer prices, and click `Accept Offer` or `Decline`.
+- **My Sent Offers Tab (Buyer View):** Track the status of offers you've submitted to other campus peers (`Pending`, `Accepted`, `Rejected`) with instant email contact to complete campus handovers.
 
 ### ❤️ 5. Saved Favorites (`/favorites`)
 - Dedicated wishlist page with empty states and direct remove action.
@@ -58,18 +58,6 @@ CampusMart is a full-stack campus marketplace built for college students using *
 
 ---
 
-## 🎨 Color Palette
-
-- **Primary Burgundy:** `#702C3B` (Hover: `#57212E`, Light: `#F3E5E8`)
-- **Secondary Blush Pink:** `#D99AA5`
-- **Background Canvas:** `#FAF1ED`
-- **Surface / Cards:** `#FFFFFF`
-- **Text:** `#292326` (Muted: `#74666B`)
-- **Borders:** `#E9DDE0`
-- **Success & Danger:** `#63866B` / `#B94B55`
-
----
-
 ## 📁 Project Structure
 
 ```
@@ -88,9 +76,9 @@ CampusMart is a full-stack campus marketplace built for college students using *
 │   │   └── page.js               # Saved wishlist page
 │   ├── marketplace/
 │   │   ├── page.js               # Search & filter marketplace page
-│   │   └── [id]/page.js          # Dynamic product detail page
+│   │   └── [id]/page.js          # Dynamic product detail & seller inventory
 │   ├── my-listings/
-│   │   └── page.js               # Seller management dashboard & enquiries
+│   │   └── page.js               # Dashboard: listings, received offers & sent offers
 │   ├── sell/
 │   │   └── page.js               # Product creation page
 │   ├── globals.css               # Tailwind & custom scrollbar styles
@@ -115,6 +103,7 @@ CampusMart is a full-stack campus marketplace built for college students using *
 │
 ├── lib/
 │   ├── mongodb.js                # Cached Mongoose connection helper
+│   ├── memoryStore.js            # In-memory store fallback for instant local preview
 │   ├── userContext.js            # Demo student profile switcher
 │   ├── seedData.js               # Realistic campus marketplace dataset
 │   └── validations.js            # Input validation schemas
@@ -188,7 +177,7 @@ Open [http://localhost:3000](http://localhost:3000) in your web browser.
 - `DELETE /api/favorites/[id]` — Remove an item from favorites.
 
 ### Enquiries & Offers
-- `GET /api/enquiries?sellerEmail=...` — Fetch enquiries received by a seller.
+- `GET /api/enquiries?sellerEmail=...&buyerEmail=...` — Fetch enquiries received by a seller or submitted by a buyer.
 - `POST /api/enquiries` — Submit an enquiry with a message and proposed offer price.
 - `PATCH /api/enquiries/[id]` — Update enquiry offer status (`Pending`, `Accepted`, `Rejected`).
 

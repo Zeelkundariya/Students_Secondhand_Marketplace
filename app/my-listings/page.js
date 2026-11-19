@@ -17,6 +17,9 @@ import {
   AlertCircle,
   DollarSign,
   User,
+  Send,
+  ExternalLink,
+  Mail,
 } from "lucide-react";
 import ProductForm from "../../components/ProductForm";
 import { useUser } from "../../lib/userContext";
@@ -24,9 +27,10 @@ import toast from "react-hot-toast";
 
 export default function MyListingsPage() {
   const { currentUser, DEMO_USERS, switchUser } = useUser();
-  const [activeTab, setActiveTab] = useState("listings"); // 'listings' | 'enquiries'
+  const [activeTab, setActiveTab] = useState("listings"); // 'listings' | 'received-enquiries' | 'sent-offers'
   const [listings, setListings] = useState([]);
-  const [enquiries, setEnquiries] = useState([]);
+  const [receivedEnquiries, setReceivedEnquiries] = useState([]);
+  const [sentOffers, setSentOffers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [editingProduct, setEditingProduct] = useState(null);
 
@@ -50,10 +54,18 @@ export default function MyListingsPage() {
   const fetchMyEnquiries = useCallback(async () => {
     if (!currentUser?.email) return;
     try {
-      const res = await fetch(`/api/enquiries?sellerEmail=${encodeURIComponent(currentUser.email)}`);
-      const data = await res.json();
-      if (data.success) {
-        setEnquiries(data.data);
+      // Received enquiries (where current user is the seller)
+      const resReceived = await fetch(`/api/enquiries?sellerEmail=${encodeURIComponent(currentUser.email)}`);
+      const dataReceived = await resReceived.json();
+      if (dataReceived.success) {
+        setReceivedEnquiries(dataReceived.data);
+      }
+
+      // Sent offers (where current user is the buyer)
+      const resSent = await fetch(`/api/enquiries?buyerEmail=${encodeURIComponent(currentUser.email)}`);
+      const dataSent = await resSent.json();
+      if (dataSent.success) {
+        setSentOffers(dataSent.data);
       }
     } catch (err) {
       console.error(err);
@@ -147,16 +159,16 @@ export default function MyListingsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-campus-border pb-6">
         <div>
-          <h1 className="text-3xl font-extrabold text-campus-text">Seller Dashboard</h1>
+          <h1 className="text-3xl font-extrabold text-campus-text">Student Dashboard</h1>
           <p className="text-sm text-campus-muted mt-1">
-            Managing listings and buyer enquiries for <strong className="text-campus-text">{currentUser?.name}</strong> ({currentUser?.email})
+            Managing listings and negotiations for <strong className="text-campus-text">{currentUser?.name}</strong> ({currentUser?.email})
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           <Link
             href="/sell"
-            className="px-5 py-2.5 rounded-xl bg-campus-burgundy text-white text-sm font-semibold hover:bg-campus-burgundy-hover transition flex items-center gap-2 shadow-sm"
+            className="px-5 py-2.5 rounded-xl bg-campus-primary text-white text-sm font-semibold hover:bg-campus-primary-hover transition flex items-center gap-2 shadow-sm"
           >
             <PlusCircle className="w-4 h-4" />
             <span>Add New Product</span>
@@ -165,12 +177,12 @@ export default function MyListingsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-campus-border gap-6">
+      <div className="flex border-b border-campus-border gap-6 overflow-x-auto scrollbar-none">
         <button
           onClick={() => { setActiveTab("listings"); setEditingProduct(null); }}
-          className={`pb-3 text-sm font-semibold transition border-b-2 flex items-center gap-2 ${
+          className={`pb-3 text-sm font-semibold transition border-b-2 flex items-center gap-2 whitespace-nowrap ${
             activeTab === "listings"
-              ? "border-campus-burgundy text-campus-burgundy"
+              ? "border-campus-primary text-campus-primary"
               : "border-transparent text-campus-muted hover:text-campus-text"
           }`}
         >
@@ -179,18 +191,31 @@ export default function MyListingsPage() {
         </button>
 
         <button
-          onClick={() => { setActiveTab("enquiries"); setEditingProduct(null); }}
-          className={`pb-3 text-sm font-semibold transition border-b-2 flex items-center gap-2 relative ${
-            activeTab === "enquiries"
-              ? "border-campus-burgundy text-campus-burgundy"
+          onClick={() => { setActiveTab("received-enquiries"); setEditingProduct(null); }}
+          className={`pb-3 text-sm font-semibold transition border-b-2 flex items-center gap-2 whitespace-nowrap relative ${
+            activeTab === "received-enquiries"
+              ? "border-campus-primary text-campus-primary"
               : "border-transparent text-campus-muted hover:text-campus-text"
           }`}
         >
           <MessageSquare className="w-4 h-4" />
-          <span>Received Enquiries & Offers ({enquiries.length})</span>
-          {enquiries.filter((e) => e.status === "Pending").length > 0 && (
+          <span>Received Offers ({receivedEnquiries.length})</span>
+          {receivedEnquiries.filter((e) => e.status === "Pending").length > 0 && (
             <span className="w-2 h-2 rounded-full bg-campus-danger" />
           )}
+        </button>
+
+        {/* 3rd Tab: My Sent Offers (as Buyer) */}
+        <button
+          onClick={() => { setActiveTab("sent-offers"); setEditingProduct(null); }}
+          className={`pb-3 text-sm font-semibold transition border-b-2 flex items-center gap-2 whitespace-nowrap ${
+            activeTab === "sent-offers"
+              ? "border-campus-primary text-campus-primary"
+              : "border-transparent text-campus-muted hover:text-campus-text"
+          }`}
+        >
+          <Send className="w-4 h-4" />
+          <span>My Sent Offers ({sentOffers.length})</span>
         </button>
       </div>
 
@@ -228,7 +253,7 @@ export default function MyListingsPage() {
               </p>
               <Link
                 href="/sell"
-                className="px-5 py-2.5 rounded-xl bg-campus-burgundy text-white text-sm font-medium hover:bg-campus-burgundy-hover transition inline-flex items-center gap-2"
+                className="px-5 py-2.5 rounded-xl bg-campus-primary text-white text-sm font-medium hover:bg-campus-primary-hover transition inline-flex items-center gap-2"
               >
                 <PlusCircle className="w-4 h-4" />
                 <span>Post Your First Item</span>
@@ -250,7 +275,7 @@ export default function MyListingsPage() {
                     />
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-[11px] font-semibold uppercase text-campus-burgundy bg-campus-burgundy-light px-2 py-0.5 rounded">
+                        <span className="text-[11px] font-semibold uppercase text-campus-primary bg-campus-primary-light px-2 py-0.5 rounded">
                           {item.category}
                         </span>
                         <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
@@ -268,10 +293,10 @@ export default function MyListingsPage() {
                           </span>
                         )}
                       </div>
-                      <Link href={`/marketplace/${item._id}`} className="font-bold text-campus-text hover:text-campus-burgundy transition line-clamp-1">
+                      <Link href={`/marketplace/${item._id}`} className="font-bold text-campus-text hover:text-campus-primary transition line-clamp-1">
                         {item.name}
                       </Link>
-                      <p className="text-sm font-bold text-campus-burgundy">
+                      <p className="text-sm font-bold text-campus-primary">
                         ₹{Number(item.price || 0).toLocaleString("en-IN")}
                       </p>
                     </div>
@@ -286,7 +311,7 @@ export default function MyListingsPage() {
                         aria-label="Listing Status"
                         value={item.status}
                         onChange={(e) => handleStatusChange(item._id, e.target.value)}
-                        className="px-2.5 py-1.5 bg-campus-bg rounded-lg border border-campus-border text-xs font-semibold text-campus-text focus:outline-none focus:ring-1 focus:ring-campus-burgundy"
+                        className="px-2.5 py-1.5 bg-campus-bg rounded-lg border border-campus-border text-xs font-semibold text-campus-text focus:outline-none focus:ring-1 focus:ring-campus-primary"
                       >
                         <option value="Available">Available</option>
                         <option value="Reserved">Reserved</option>
@@ -306,7 +331,7 @@ export default function MyListingsPage() {
                     {/* Edit button */}
                     <button
                       onClick={() => setEditingProduct(item)}
-                      className="px-3 py-1.5 rounded-lg bg-campus-burgundy-light text-campus-burgundy text-xs font-semibold hover:bg-campus-burgundy hover:text-white transition flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg bg-campus-primary-light text-campus-primary text-xs font-semibold hover:bg-campus-primary hover:text-white transition flex items-center gap-1"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       <span>Edit</span>
@@ -328,20 +353,20 @@ export default function MyListingsPage() {
         </div>
       )}
 
-      {/* Tab 2: Enquiries & Offers */}
-      {activeTab === "enquiries" && !editingProduct && (
+      {/* Tab 2: Received Enquiries & Offers (Seller View) */}
+      {activeTab === "received-enquiries" && !editingProduct && (
         <div className="space-y-4">
-          {enquiries.length === 0 ? (
+          {receivedEnquiries.length === 0 ? (
             <div className="text-center py-16 px-4 bg-campus-surface rounded-3xl border border-dashed border-campus-border">
               <MessageSquare className="w-12 h-12 mx-auto text-campus-muted mb-3" />
-              <h3 className="text-lg font-bold text-campus-text">No enquiries received yet</h3>
+              <h3 className="text-lg font-bold text-campus-text">No received enquiries yet</h3>
               <p className="text-sm text-campus-muted mt-1">
                 When campus buyers contact you about your items, their messages and price offers will appear here.
               </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4">
-              {enquiries.map((enq) => (
+              {receivedEnquiries.map((enq) => (
                 <div
                   key={enq._id}
                   className="bg-campus-surface p-5 rounded-2xl border border-campus-border shadow-sm space-y-4"
@@ -387,9 +412,10 @@ export default function MyListingsPage() {
                   <div className="flex items-center justify-between pt-1">
                     <a
                       href={`mailto:${enq.buyerEmail}?subject=Re: Your enquiry for ${encodeURIComponent(enq.productId?.name || "CampusMart listing")}`}
-                      className="text-xs font-semibold text-campus-burgundy hover:underline"
+                      className="text-xs font-semibold text-campus-primary hover:underline flex items-center gap-1"
                     >
-                      Reply via Email ({enq.buyerEmail})
+                      <Mail className="w-3.5 h-3.5" />
+                      <span>Reply via Email ({enq.buyerEmail})</span>
                     </a>
 
                     <div className="flex items-center gap-2">
@@ -415,6 +441,104 @@ export default function MyListingsPage() {
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Tab 3: My Sent Offers (Buyer View) */}
+      {activeTab === "sent-offers" && !editingProduct && (
+        <div className="space-y-4">
+          {sentOffers.length === 0 ? (
+            <div className="text-center py-16 px-4 bg-campus-surface rounded-3xl border border-dashed border-campus-border">
+              <Send className="w-12 h-12 mx-auto text-campus-muted mb-3" />
+              <h3 className="text-lg font-bold text-campus-text">No offers sent yet</h3>
+              <p className="text-sm text-campus-muted mt-1 mb-6">
+                You haven't submitted any enquiries or price counter-offers yet.
+              </p>
+              <Link
+                href="/marketplace"
+                className="px-5 py-2.5 rounded-xl bg-campus-primary text-white text-sm font-medium hover:bg-campus-primary-hover transition inline-flex items-center gap-2"
+              >
+                <span>Browse Marketplace</span>
+              </Link>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4">
+              {sentOffers.map((enq) => {
+                const prod = enq.productId;
+                return (
+                  <div
+                    key={enq._id}
+                    className="bg-campus-surface p-5 rounded-2xl border border-campus-border shadow-sm space-y-4"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-campus-border pb-3">
+                      <div className="flex items-center gap-3">
+                        {prod?.images?.[0] && (
+                          <img
+                            src={prod.images[0]}
+                            alt=""
+                            className="w-14 h-14 rounded-xl object-cover border border-campus-border shrink-0"
+                          />
+                        )}
+                        <div>
+                          <Link
+                            href={`/marketplace/${prod?._id || enq.productId}`}
+                            className="font-bold text-campus-text hover:text-campus-primary transition line-clamp-1 flex items-center gap-1"
+                          >
+                            <span>{prod?.name || "Campus Listing"}</span>
+                            <ExternalLink className="w-3.5 h-3.5 text-campus-muted" />
+                          </Link>
+                          <div className="text-xs text-campus-muted flex items-center gap-2 mt-0.5">
+                            <span>Seller: <strong>{prod?.sellerName || "Campus Peer"}</strong></span>
+                            {prod?.location && <span>• {prod.location}</span>}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Status indicator */}
+                      <div className="flex items-center gap-2">
+                        {enq.offerPrice && (
+                          <span className="text-xs font-bold text-campus-text bg-campus-bg px-2.5 py-1 rounded-lg border border-campus-border">
+                            Your Offer: ₹{enq.offerPrice}
+                          </span>
+                        )}
+                        <span className={`px-3 py-1 rounded-full text-xs font-bold ${
+                          enq.status === "Accepted"
+                            ? "bg-green-100 text-green-800 border border-green-200"
+                            : enq.status === "Rejected"
+                            ? "bg-rose-100 text-rose-800 border border-rose-200"
+                            : "bg-amber-100 text-amber-800 border border-amber-200"
+                        }`}>
+                          {enq.status === "Accepted" ? "🎉 Offer Accepted!" : enq.status === "Rejected" ? "Offer Declined" : "Pending Seller Review"}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Message Details */}
+                    <div className="bg-campus-bg p-3.5 rounded-xl space-y-2">
+                      <p className="text-xs font-medium text-campus-muted">Your message to seller:</p>
+                      <p className="text-sm text-campus-text">"{enq.message}"</p>
+                    </div>
+
+                    {/* Buyer Action / Notification */}
+                    {enq.status === "Accepted" && (
+                      <div className="bg-green-50 p-3 rounded-xl border border-green-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-green-900">
+                        <span>Great news! The seller accepted your offer. Reach out to coordinate campus meetup.</span>
+                        {prod?.sellerEmail && (
+                          <a
+                            href={`mailto:${prod.sellerEmail}?subject=CampusMart: Completing purchase for ${encodeURIComponent(prod.name)}`}
+                            className="px-3 py-1.5 rounded-lg bg-green-700 text-white font-semibold hover:bg-green-800 transition shrink-0 inline-flex items-center gap-1.5"
+                          >
+                            <Mail className="w-3.5 h-3.5" />
+                            <span>Email Seller ({prod.sellerEmail})</span>
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>
