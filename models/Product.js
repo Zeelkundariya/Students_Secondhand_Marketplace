@@ -1,3 +1,8 @@
+/**
+ * Mongoose Schema for CampusMart Product Listings
+ * Represents pre-owned student gear (textbooks, calculators, electronics, dorm essentials)
+ */
+
 import mongoose from "mongoose";
 
 const ProductSchema = new mongoose.Schema(

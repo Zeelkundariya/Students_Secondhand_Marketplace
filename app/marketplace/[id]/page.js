@@ -1,5 +1,17 @@
 "use client";
 
+/**
+ * Product Details Page (/marketplace/[id])
+ * 
+ * Features:
+ * 1. Fetches full product details by ID (images, price, condition, description, location)
+ * 2. Fetches similar products in the same category for peer recommendations
+ * 3. Shows seller profile information with total active listings count
+ * 4. "View all listings by this seller" filter shortcut
+ * 5. Add / remove from saved favorites
+ * 6. Contact Seller & submit negotiation offer modal
+ */
+
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -37,6 +49,7 @@ export default function ProductDetailsPage() {
   const [isFavorite, setIsFavorite] = useState(false);
   const [enquiryOpen, setEnquiryOpen] = useState(false);
 
+  // Load product data, similar items, and seller listings count
   useEffect(() => {
     async function fetchProductDetails() {
       if (!id) return;
@@ -48,14 +61,14 @@ export default function ProductDetailsPage() {
           const prod = data.data;
           setProduct(prod);
 
-          // Fetch similar products in same category
+          // Fetch similar products in same category for recommendations
           const simRes = await fetch(`/api/products?category=${encodeURIComponent(prod.category)}`);
           const simData = await simRes.json();
           if (simData.success) {
             setSimilarProducts(simData.data.filter((item) => String(item._id) !== String(id)).slice(0, 4));
           }
 
-          // Fetch count of other active listings by this seller
+          // Fetch count of active listings published by this seller
           if (prod.sellerEmail) {
             const sellerRes = await fetch(`/api/products?sellerEmail=${encodeURIComponent(prod.sellerEmail)}`);
             const sellerData = await sellerRes.json();
@@ -74,6 +87,7 @@ export default function ProductDetailsPage() {
       }
     }
 
+    // Check if the current user has already bookmarked this product
     async function checkFavorite() {
       if (!currentUser?.email || !id) return;
       try {
@@ -84,7 +98,7 @@ export default function ProductDetailsPage() {
           setIsFavorite(exists);
         }
       } catch (e) {
-        // ignore
+        // ignore network error silently
       }
     }
 
@@ -92,6 +106,7 @@ export default function ProductDetailsPage() {
     checkFavorite();
   }, [id, currentUser?.email]);
 
+  // Toggle adding or removing this item from the student's favorites
   const handleFavoriteToggle = async () => {
     if (!currentUser?.email) {
       toast.error("Please select a student user profile");
@@ -125,6 +140,7 @@ export default function ProductDetailsPage() {
     }
   };
 
+  // Copy shareable link to clipboard
   const handleShare = () => {
     if (typeof window !== "undefined") {
       navigator.clipboard.writeText(window.location.href);

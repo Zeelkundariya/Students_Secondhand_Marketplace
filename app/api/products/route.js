@@ -3,7 +3,16 @@ import connectToDatabase from "../../../lib/mongodb";
 import Product from "../../../models/Product";
 import { MemoryStore } from "../../../lib/memoryStore";
 
-// GET /api/products
+/**
+ * GET /api/products
+ * Fetches product listings with support for:
+ * - Search keyword (matches title, description, or campus location)
+ * - Category filter (Books, Electronics, Furniture, Stationery, Other)
+ * - Condition filter (New, Like New, Good, Fair)
+ * - Price range (minPrice, maxPrice)
+ * - Sorting (newest, lowest price, highest price, oldest)
+ * - Seller filter (sellerEmail)
+ */
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
   const search = searchParams.get("search") || "";
@@ -16,19 +25,31 @@ export async function GET(request) {
   const status = searchParams.get("status");
 
   try {
+    // 1. Establish cached MongoDB connection
     await connectToDatabase();
 
+    // 2. Build MongoDB query filter
     const filter = {};
+
+    // By default, public marketplace only shows active listings
     if (!sellerEmail) filter.isActive = true;
+
+    // Filter by seller (used in seller dashboard or seller profile view)
     if (sellerEmail) filter.sellerEmail = sellerEmail.toLowerCase();
+
+    // Category and condition filters
     if (category && category !== "All") filter.category = category;
     if (condition && condition !== "All") filter.condition = condition;
     if (status && status !== "All") filter.status = status;
+
+    // Numerical price range filter
     if (minPrice || maxPrice) {
       filter.price = {};
       if (minPrice) filter.price.$gte = Number(minPrice);
       if (maxPrice) filter.price.$lte = Number(maxPrice);
     }
+
+    // Case-insensitive text search across name, description, and location
     if (search.trim()) {
       filter.$or = [
         { name: { $regex: search.trim(), $options: "i" } },
@@ -37,7 +58,8 @@ export async function GET(request) {
       ];
     }
 
-    let sortOption = { createdAt: -1 };
+    // 3. Determine sorting order
+    let sortOption = { createdAt: -1 }; // default: newest first
     if (sort === "lowest") sortOption = { price: 1 };
     else if (sort === "highest") sortOption = { price: -1 };
     else if (sort === "oldest") sortOption = { createdAt: 1 };
@@ -50,7 +72,7 @@ export async function GET(request) {
       data: products,
     });
   } catch (error) {
-    // Transparent in-memory fallback for local preview without MongoDB
+    // Graceful fallback to memory store if MongoDB is not locally running
     const fallbackProducts = MemoryStore.getProducts(
       { search, category, condition, minPrice, maxPrice, sellerEmail, status },
       sort
@@ -64,7 +86,10 @@ export async function GET(request) {
   }
 }
 
-// POST /api/products
+/**
+ * POST /api/products
+ * Creates a new product listing with full input validation.
+ */
 export async function POST(request) {
   try {
     const body = await request.json();
@@ -83,6 +108,7 @@ export async function POST(request) {
       location,
     } = body;
 
+    // Server-side required field validation
     if (!name || !description || price === undefined || !category || !condition || !sellerName || !sellerEmail || !location) {
       return NextResponse.json(
         {
@@ -115,6 +141,7 @@ export async function POST(request) {
       const newProduct = await Product.create(payload);
       return NextResponse.json({ success: true, message: "Product created successfully", data: newProduct }, { status: 201 });
     } catch (dbErr) {
+      // Memory store fallback
       const memoryProduct = MemoryStore.createProduct(payload);
       return NextResponse.json({ success: true, message: "Product created successfully", data: memoryProduct }, { status: 201 });
     }

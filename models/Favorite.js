@@ -1,3 +1,8 @@
+/**
+ * Mongoose Schema for Saved Items (Wishlist)
+ * Maps a student's campus email to a bookmarked product reference
+ */
+
 import mongoose from "mongoose";
 
 const FavoriteSchema = new mongoose.Schema({

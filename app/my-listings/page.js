@@ -1,5 +1,25 @@
 "use client";
 
+/**
+ * Student Dashboard (/my-listings)
+ * 
+ * Features:
+ * 1. "My Listings" tab (Seller view):
+ *    - View all listings created by the active student
+ *    - Edit listing details via inline ProductForm
+ *    - Toggle status: Available / Reserved / Sold
+ *    - Toggle visibility: Published (Active) vs Hidden (Inactive)
+ *    - Permanently delete a listing
+ * 2. "Received Offers" tab (Seller view):
+ *    - View incoming enquiries and buyer offer prices
+ *    - Accept or Decline offers with real-time status update
+ *    - Quick contact link to buyer email
+ * 3. "My Sent Offers" tab (Buyer view):
+ *    - View all offers submitted to other campus sellers
+ *    - Track negotiation status (Pending / Accepted / Rejected)
+ *    - Direct mailto link to finalize campus meetup when accepted
+ */
+
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
@@ -34,6 +54,7 @@ export default function MyListingsPage() {
   const [loading, setLoading] = useState(true);
   const [editingProduct, setEditingProduct] = useState(null);
 
+  // Fetch all products where current student is the seller
   const fetchMyListings = useCallback(async () => {
     if (!currentUser?.email) return;
     try {
@@ -51,6 +72,7 @@ export default function MyListingsPage() {
     }
   }, [currentUser?.email]);
 
+  // Fetch received enquiries (as seller) and sent offers (as buyer)
   const fetchMyEnquiries = useCallback(async () => {
     if (!currentUser?.email) return;
     try {
@@ -77,7 +99,7 @@ export default function MyListingsPage() {
     fetchMyEnquiries();
   }, [fetchMyListings, fetchMyEnquiries]);
 
-  // Handle status change: Available / Reserved / Sold
+  // Handle product status change: Available / Reserved / Sold
   const handleStatusChange = async (productId, newStatus) => {
     try {
       const res = await fetch(`/api/products/${productId}`, {
@@ -97,7 +119,7 @@ export default function MyListingsPage() {
     }
   };
 
-  // Toggle active / inactive visibility
+  // Toggle active / inactive visibility in public marketplace
   const handleToggleActive = async (productId, currentActive) => {
     try {
       const res = await fetch(`/api/products/${productId}`, {
@@ -115,7 +137,7 @@ export default function MyListingsPage() {
     }
   };
 
-  // Delete product
+  // Delete product permanently
   const handleDeleteProduct = async (productId) => {
     if (!window.confirm("Are you sure you want to permanently delete this listing?")) return;
     try {

@@ -1,3 +1,8 @@
+/**
+ * Mongoose Schema for CampusMart Enquiries & Peer Offers
+ * Stores buyer messages, offer prices in ₹, and status (Pending, Accepted, Rejected)
+ */
+
 import mongoose from "mongoose";
 
 const EnquirySchema = new mongoose.Schema({

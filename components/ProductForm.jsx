@@ -15,7 +15,7 @@ import { CATEGORIES, CONDITIONS, LISTING_TYPES, validateProductForm } from "../l
 import { useUser } from "../lib/userContext";
 import toast from "react-hot-toast";
 
-// Sample high-quality presets for quick testing
+// High-resolution student gear presets for quick testing and demonstration
 const PRESET_IMAGES = [
   "https://images.unsplash.com/photo-1594980596870-8aa52a78d8cd?auto=format&fit=crop&w=800&q=80",
   "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=800&q=80",
@@ -33,6 +33,7 @@ export default function ProductForm({
   const router = useRouter();
   const { currentUser } = useUser();
 
+  // Form state initialized with editing data or defaults from active student user
   const [formData, setFormData] = useState({
     name: initialData?.name || "",
     description: initialData?.description || "",
@@ -54,6 +55,7 @@ export default function ProductForm({
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
+  // Field change helper with live error clearance
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) {
@@ -61,6 +63,7 @@ export default function ProductForm({
     }
   };
 
+  // Add image via direct URL
   const handleAddImageUrl = (url) => {
     const targetUrl = (url || imageUrlInput).trim();
     if (!targetUrl) return;
@@ -75,6 +78,7 @@ export default function ProductForm({
     setImageUrlInput("");
   };
 
+  // Remove photo thumbnail
   const handleRemoveImage = (index) => {
     if (formData.images.length === 1) {
       toast.error("At least one image is recommended");
@@ -85,7 +89,7 @@ export default function ProductForm({
     }));
   };
 
-  // Local file upload handler with base64 conversion
+  // Local file upload with automatic Base64 conversion
   const handleFileUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -114,9 +118,11 @@ export default function ProductForm({
     reader.readAsDataURL(file);
   };
 
+  // Form submission handler
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // 1. Client-side validation check
     const { isValid, errors: validationErrors } = validateProductForm(formData);
     if (!isValid) {
       setErrors(validationErrors);
@@ -152,7 +158,7 @@ export default function ProductForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
-      {/* Basic Information */}
+      {/* 1. Item Details */}
       <div className="bg-campus-surface p-6 sm:p-8 rounded-3xl border border-campus-border shadow-sm space-y-6">
         <div>
           <h2 className="text-lg font-bold text-campus-text">Item Details</h2>
@@ -172,7 +178,7 @@ export default function ProductForm({
               value={formData.name}
               onChange={(e) => handleInputChange("name", e.target.value)}
               placeholder="e.g. Casio FX-991EX ClassWiz or Engineering Maths Book"
-              className="w-full px-4 py-3 bg-campus-bg rounded-xl border border-campus-border text-sm focus:outline-none focus:ring-1 focus:ring-campus-burgundy"
+              className="w-full px-4 py-3 bg-campus-bg rounded-xl border border-campus-border text-sm focus:outline-none focus:ring-1 focus:ring-campus-primary"
             />
             {errors.name && <p className="text-xs text-campus-danger mt-1">{errors.name}</p>}
           </div>
@@ -187,7 +193,7 @@ export default function ProductForm({
                 aria-label="Category"
                 value={formData.category}
                 onChange={(e) => handleInputChange("category", e.target.value)}
-                className="w-full px-4 py-3 bg-campus-bg rounded-xl border border-campus-border text-sm focus:outline-none focus:ring-1 focus:ring-campus-burgundy"
+                className="w-full px-4 py-3 bg-campus-bg rounded-xl border border-campus-border text-sm focus:outline-none focus:ring-1 focus:ring-campus-primary"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>{cat}</option>
@@ -204,7 +210,7 @@ export default function ProductForm({
                 aria-label="Condition"
                 value={formData.condition}
                 onChange={(e) => handleInputChange("condition", e.target.value)}
-                className="w-full px-4 py-3 bg-campus-bg rounded-xl border border-campus-border text-sm focus:outline-none focus:ring-1 focus:ring-campus-burgundy"
+                className="w-full px-4 py-3 bg-campus-bg rounded-xl border border-campus-border text-sm focus:outline-none focus:ring-1 focus:ring-campus-primary"
               >
                 {CONDITIONS.map((cond) => (
                   <option key={cond} value={cond}>{cond}</option>
@@ -224,7 +230,7 @@ export default function ProductForm({
                 aria-label="Listing Type"
                 value={formData.listingType}
                 onChange={(e) => handleInputChange("listingType", e.target.value)}
-                className="w-full px-4 py-3 bg-campus-bg rounded-xl border border-campus-border text-sm focus:outline-none focus:ring-1 focus:ring-campus-burgundy"
+                className="w-full px-4 py-3 bg-campus-bg rounded-xl border border-campus-border text-sm focus:outline-none focus:ring-1 focus:ring-campus-primary"
               >
                 {LISTING_TYPES.map((type) => (
                   <option key={type} value={type}>{type}</option>
@@ -243,7 +249,7 @@ export default function ProductForm({
                   value={formData.listingType === "Free" ? 0 : formData.price}
                   onChange={(e) => handleInputChange("price", e.target.value)}
                   placeholder="e.g. 450"
-                  className="w-full px-4 py-3 bg-campus-bg rounded-xl border border-campus-border text-sm focus:outline-none focus:ring-1 focus:ring-campus-burgundy disabled:opacity-60"
+                  className="w-full px-4 py-3 bg-campus-bg rounded-xl border border-campus-border text-sm focus:outline-none focus:ring-1 focus:ring-campus-primary disabled:opacity-60"
                   min="0"
                 />
               </div>
@@ -259,7 +265,7 @@ export default function ProductForm({
                 value={formData.originalPrice}
                 onChange={(e) => handleInputChange("originalPrice", e.target.value)}
                 placeholder="e.g. 900"
-                className="w-full px-4 py-3 bg-campus-bg rounded-xl border border-campus-border text-sm focus:outline-none focus:ring-1 focus:ring-campus-burgundy"
+                className="w-full px-4 py-3 bg-campus-bg rounded-xl border border-campus-border text-sm focus:outline-none focus:ring-1 focus:ring-campus-primary"
                 min="0"
               />
               {errors.originalPrice && <p className="text-xs text-campus-danger mt-1">{errors.originalPrice}</p>}
@@ -276,14 +282,14 @@ export default function ProductForm({
               value={formData.description}
               onChange={(e) => handleInputChange("description", e.target.value)}
               placeholder="State the semester, edition, physical condition, missing accessories, or why you're selling it..."
-              className="w-full px-4 py-3 bg-campus-bg rounded-xl border border-campus-border text-sm focus:outline-none focus:ring-1 focus:ring-campus-burgundy resize-none"
+              className="w-full px-4 py-3 bg-campus-bg rounded-xl border border-campus-border text-sm focus:outline-none focus:ring-1 focus:ring-campus-primary resize-none"
             />
             {errors.description && <p className="text-xs text-campus-danger mt-1">{errors.description}</p>}
           </div>
         </div>
       </div>
 
-      {/* Product Images */}
+      {/* 2. Product Images */}
       <div className="bg-campus-surface p-6 sm:p-8 rounded-3xl border border-campus-border shadow-sm space-y-6">
         <div>
           <h2 className="text-lg font-bold text-campus-text">Product Photos</h2>
@@ -309,9 +315,9 @@ export default function ProductForm({
           ))}
 
           {/* Upload Button */}
-          <label className="flex flex-col items-center justify-center aspect-[4/3] rounded-2xl border-2 border-dashed border-campus-border hover:border-campus-burgundy/60 bg-campus-burgundy-light/20 cursor-pointer transition p-4 text-center">
-            <Upload className="w-6 h-6 text-campus-burgundy mb-2" />
-            <span className="text-xs font-semibold text-campus-burgundy">Upload File</span>
+          <label className="flex flex-col items-center justify-center aspect-[4/3] rounded-2xl border-2 border-dashed border-campus-border hover:border-campus-primary/60 bg-campus-primary-light/20 cursor-pointer transition p-4 text-center">
+            <Upload className="w-6 h-6 text-campus-primary mb-2" />
+            <span className="text-xs font-semibold text-campus-primary">Upload File</span>
             <span className="text-[10px] text-campus-muted mt-0.5">PNG, JPG up to 5MB</span>
             <input
               type="file"
@@ -333,12 +339,12 @@ export default function ProductForm({
               value={imageUrlInput}
               onChange={(e) => setImageUrlInput(e.target.value)}
               placeholder="https://example.com/image.jpg"
-              className="flex-1 px-4 py-2 bg-campus-bg rounded-xl border border-campus-border text-xs focus:outline-none focus:ring-1 focus:ring-campus-burgundy"
+              className="flex-1 px-4 py-2 bg-campus-bg rounded-xl border border-campus-border text-xs focus:outline-none focus:ring-1 focus:ring-campus-primary"
             />
             <button
               type="button"
               onClick={() => handleAddImageUrl()}
-              className="px-4 py-2 bg-campus-surface border border-campus-border text-campus-text rounded-xl text-xs font-semibold hover:bg-campus-burgundy hover:text-white transition"
+              className="px-4 py-2 bg-campus-surface border border-campus-border text-campus-text rounded-xl text-xs font-semibold hover:bg-campus-primary hover:text-white transition"
             >
               Add URL
             </button>
@@ -353,7 +359,7 @@ export default function ProductForm({
                   key={i}
                   type="button"
                   onClick={() => handleAddImageUrl(pImg)}
-                  className="text-[11px] px-2.5 py-1 rounded-lg bg-campus-bg border border-campus-border text-campus-muted hover:text-campus-burgundy hover:border-campus-burgundy/40"
+                  className="text-[11px] px-2.5 py-1 rounded-lg bg-campus-bg border border-campus-border text-campus-muted hover:text-campus-primary hover:border-campus-primary/40"
                 >
                   Preset #{i + 1}
                 </button>
@@ -363,7 +369,7 @@ export default function ProductForm({
         </div>
       </div>
 
-      {/* Seller Information */}
+      {/* 3. Seller Information */}
       <div className="bg-campus-surface p-6 sm:p-8 rounded-3xl border border-campus-border shadow-sm space-y-6">
         <div>
           <h2 className="text-lg font-bold text-campus-text">Seller & Campus Pickup Details</h2>
@@ -382,7 +388,7 @@ export default function ProductForm({
               value={formData.sellerName}
               onChange={(e) => handleInputChange("sellerName", e.target.value)}
               placeholder="e.g. Zeel Kundariya"
-              className="w-full px-4 py-3 bg-campus-bg rounded-xl border border-campus-border text-sm focus:outline-none focus:ring-1 focus:ring-campus-burgundy"
+              className="w-full px-4 py-3 bg-campus-bg rounded-xl border border-campus-border text-sm focus:outline-none focus:ring-1 focus:ring-campus-primary"
             />
             {errors.sellerName && <p className="text-xs text-campus-danger mt-1">{errors.sellerName}</p>}
           </div>
@@ -396,7 +402,7 @@ export default function ProductForm({
               value={formData.sellerEmail}
               onChange={(e) => handleInputChange("sellerEmail", e.target.value)}
               placeholder="e.g. student@campus.edu"
-              className="w-full px-4 py-3 bg-campus-bg rounded-xl border border-campus-border text-sm focus:outline-none focus:ring-1 focus:ring-campus-burgundy"
+              className="w-full px-4 py-3 bg-campus-bg rounded-xl border border-campus-border text-sm focus:outline-none focus:ring-1 focus:ring-campus-primary"
             />
             {errors.sellerEmail && <p className="text-xs text-campus-danger mt-1">{errors.sellerEmail}</p>}
           </div>
@@ -410,7 +416,7 @@ export default function ProductForm({
               value={formData.sellerPhone}
               onChange={(e) => handleInputChange("sellerPhone", e.target.value)}
               placeholder="e.g. 9876543210"
-              className="w-full px-4 py-3 bg-campus-bg rounded-xl border border-campus-border text-sm focus:outline-none focus:ring-1 focus:ring-campus-burgundy"
+              className="w-full px-4 py-3 bg-campus-bg rounded-xl border border-campus-border text-sm focus:outline-none focus:ring-1 focus:ring-campus-primary"
             />
           </div>
 
@@ -423,14 +429,14 @@ export default function ProductForm({
               value={formData.location}
               onChange={(e) => handleInputChange("location", e.target.value)}
               placeholder="e.g. Hostel A Common Room, Central Library"
-              className="w-full px-4 py-3 bg-campus-bg rounded-xl border border-campus-border text-sm focus:outline-none focus:ring-1 focus:ring-campus-burgundy"
+              className="w-full px-4 py-3 bg-campus-bg rounded-xl border border-campus-border text-sm focus:outline-none focus:ring-1 focus:ring-campus-primary"
             />
             {errors.location && <p className="text-xs text-campus-danger mt-1">{errors.location}</p>}
           </div>
         </div>
       </div>
 
-      {/* Submit Button */}
+      {/* 4. Action Buttons */}
       <div className="flex items-center justify-end gap-4 pt-2">
         <button
           type="button"
@@ -442,7 +448,7 @@ export default function ProductForm({
         <button
           type="submit"
           disabled={submitting}
-          className="px-8 py-3.5 rounded-xl bg-campus-burgundy text-white text-sm font-semibold hover:bg-campus-burgundy-hover transition shadow-sm disabled:opacity-50 flex items-center gap-2"
+          className="px-8 py-3.5 rounded-xl bg-campus-primary text-white text-sm font-semibold hover:bg-campus-primary-hover transition shadow-sm disabled:opacity-50 flex items-center gap-2"
         >
           <CheckCircle2 className="w-4 h-4" />
           <span>{submitting ? "Publishing Listing..." : isEdit ? "Update Listing" : "Post Product Now"}</span>

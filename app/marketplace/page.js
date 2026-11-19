@@ -1,5 +1,19 @@
 "use client";
 
+/**
+ * Student Marketplace Catalog Page (/marketplace)
+ * 
+ * Features:
+ * 1. Live text search by item name and description
+ * 2. Category filtering (Books, Electronics, Furniture, Stationery, Other)
+ * 3. Condition filtering (New, Like New, Good, Fair)
+ * 4. Price range filtering (Min and Max price in ₹)
+ * 5. Multi-option sorting (Newest, Price: Low to High, Price: High to Low, Oldest)
+ * 6. Seller profile filter banner (supports "Browse other items by this seller")
+ * 7. Quick wishlist bookmark toggling with feedback
+ * 8. Suspense wrapper for Next.js App Router client-side URL params
+ */
+
 import { useState, useEffect, useCallback, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Search, SlidersHorizontal, ArrowUpDown, RotateCcw, X, Filter, UserCheck } from "lucide-react";
@@ -19,7 +33,7 @@ function MarketplaceContent() {
   const [favorites, setFavorites] = useState([]);
   const { currentUser } = useUser();
 
-  // Filters state
+  // Active filter state initialized from URL search params
   const [search, setSearch] = useState(searchParams.get("search") || "");
   const [category, setCategory] = useState(searchParams.get("category") || "All");
   const [condition, setCondition] = useState("All");
@@ -29,6 +43,7 @@ function MarketplaceContent() {
   const sellerEmail = searchParams.get("sellerEmail");
   const sellerName = searchParams.get("sellerName");
 
+  // Fetch products matching all active query filters from /api/products
   const fetchProducts = useCallback(async () => {
     try {
       setLoading(true);
@@ -55,6 +70,7 @@ function MarketplaceContent() {
     }
   }, [search, category, condition, minPrice, maxPrice, sort, sellerEmail]);
 
+  // Load current user's saved wishlist for active heart state
   const fetchFavorites = useCallback(async () => {
     if (!currentUser?.email) return;
     try {
@@ -76,6 +92,7 @@ function MarketplaceContent() {
     fetchFavorites();
   }, [fetchFavorites]);
 
+  // Toggle favorite / wishlist state for any product card
   const handleFavoriteToggle = async (productId, nextState) => {
     if (!currentUser?.email) {
       toast.error("Please select a student user profile");
@@ -110,6 +127,7 @@ function MarketplaceContent() {
     }
   };
 
+  // Reset all filters back to default state
   const handleResetFilters = () => {
     setSearch("");
     setCategory("All");

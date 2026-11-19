@@ -1,5 +1,15 @@
 "use client";
 
+/**
+ * Enquiry and Offer Negotiation Modal Component
+ * 
+ * Allows a buyer to:
+ * 1. Propose an offer price in ₹ (defaults to the listed price)
+ * 2. Send a personalized campus pickup message to the seller
+ * 3. Validates inputs before sending to /api/enquiries
+ * 4. Prevents a seller from submitting an offer on their own listing
+ */
+
 import { useState } from "react";
 import { X, Send, ShieldAlert } from "lucide-react";
 import { useUser } from "../lib/userContext";
@@ -24,9 +34,11 @@ export default function EnquiryModal({
 
   if (!isOpen || !product) return null;
 
+  // Handle enquiry and offer price submission
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // Client-side validation
     const { isValid, errors: validationErrors } = validateEnquiryForm(formData);
     if (!isValid) {
       setErrors(validationErrors);
@@ -34,6 +46,7 @@ export default function EnquiryModal({
       return;
     }
 
+    // Guard: Prevent sending enquiry to own product
     if (formData.buyerEmail.toLowerCase() === product.sellerEmail?.toLowerCase()) {
       toast.error("You cannot send an enquiry to yourself!");
       return;
