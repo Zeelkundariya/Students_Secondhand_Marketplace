@@ -43,6 +43,61 @@
 
 ---
 
+## 📁 Project Structure
+
+```text
+Students_Secondhand_Marketplace/
+├── app/
+│   ├── api/
+│   │   ├── products/
+│   │   │   ├── route.js          # GET (list & filter), POST (create product)
+│   │   │   └── [id]/route.js     # GET, PUT (edit / status), DELETE product
+│   │   ├── enquiries/
+│   │   │   ├── route.js          # GET (seller/buyer offers), POST (send enquiry)
+│   │   │   └── [id]/route.js     # PATCH (accept / decline offer status)
+│   │   └── favorites/
+│   │       ├── route.js          # GET (saved items), POST (add favorite)
+│   │       └── [id]/route.js     # DELETE (remove favorite)
+│   ├── marketplace/
+│   │   ├── page.js               # Product catalog with search, filters & sort
+│   │   └── [id]/page.js          # Product details, seller profile & similar items
+│   ├── my-listings/
+│   │   └── page.js               # 3-Tab Dashboard (Listings, Received Offers, Sent Offers)
+│   ├── sell/
+│   │   └── page.js               # Create new product listing page
+│   ├── favorites/
+│   │   └── page.js               # Saved wishlist page
+│   ├── globals.css               # Tailwind & custom student theme styles
+│   ├── layout.js                 # Root layout with Navbar, Footer & UserProvider
+│   └── page.js                   # Homepage landing view with hero search & category cards
+├── components/
+│   ├── Navbar.jsx                # Navigation bar with student demo profile switcher
+│   ├── Footer.jsx                # Footer with campus links & quick navigation
+│   ├── ProductCard.jsx           # Reusable product card with wishlist button & condition badge
+│   ├── ProductGrid.jsx           # Responsive product grid with empty states
+│   ├── ProductForm.jsx           # Form component for creating & editing listings
+│   ├── CategoryFilter.jsx        # Category selector pills
+│   ├── EnquiryModal.jsx          # Modal for contacting sellers & making counter-offers
+│   └── LoadingSkeleton.jsx       # Shimmer loading cards
+├── models/
+│   ├── Product.js                # Mongoose schema for product listings
+│   ├── Enquiry.js                # Mongoose schema for messages & offer negotiations
+│   └── Favorite.js               # Mongoose schema for user bookmarked products
+├── lib/
+│   ├── mongodb.js                # Cached MongoDB connection helper
+│   ├── memoryStore.js            # In-memory database fallback for zero-config preview
+│   ├── userContext.js            # Demo student user context & localStorage state
+│   ├── seedData.js               # Pre-seeded campus listings dataset
+│   └── validations.js            # Client & server validation rules
+├── scripts/
+│   └── seed.js                   # Database seed script (npm run seed)
+├── tailwind.config.js            # Tailwind configuration (Custom Campus palette)
+├── package.json                  # Dependencies & project scripts
+└── README.md                     # Project documentation
+```
+
+---
+
 ## 🚀 Getting Started Locally
 
 ### 1. Clone the repository
